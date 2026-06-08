@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ms Ngoc Hai FTU - Future Forms Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --purple: #8854C0;
+            --yellow: #FDCB6E;
+            --mint: #00C9A7;
+            --correct: #00D26A;
+            --wrong: #FF4757;
+            --dark: #2D3436;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Quicksand', 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, var(--purple), var(--mint), var(--yellow), #E84393);
+            background-size: 400% 400%;
+            animation: gradientAnimation 12s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.18;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='20' cy='20' r='5' fill='%23FFF'/><path d='M50 15 L55 25 L45 25 Z' fill='%23FFF'/><text x='70' y='30' font-size='12'>🐱</text><text x='15' y='75' font-size='12'>🍎</text><text x='80' y='80' font-size='12'>⭐</text><path d='M35 45 Q 40 40, 45 45 T 55 45' fill='none' stroke='%23FFF' stroke-width='2'/></svg>");
+        }
+
+        .header-panel {
+            text-align: center;
+            margin: 25px 0 10px 0;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 8px 30px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-panel h2 {
+            margin: 0;
+            font-size: 15px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 900;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .main-container {
+            width: 92%;
+            max-width: 820px;
+            z-index: 2;
+        }
+
+        .section-title {
+            text-align: center;
+            color: #FFFFFF;
+            font-size: 25px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .quiz-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 35px;
+            box-shadow: 0 12px 0 rgba(0,0,0,0.15);
+            border: 4px solid var(--dark);
+            position: relative;
+        }
+
+        .question-number {
+            position: absolute;
+            top: -18px;
+            left: 20px;
+            background: var(--purple);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 50px;
+            font-weight: 900;
+            font-size: 14px;
+            box-shadow: 0 4px 0 #5b328c;
+            border: 3px solid var(--dark);
+        }
+
+        .vocabulary-box {
+            background: #E0F7FA;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            padding: 18px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 0 var(--dark);
+        }
+
+        .vocabulary-title {
+            font-size: 15px;
+            font-weight: 900;
+            color: #006064;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            border-bottom: 2px dashed #006064;
+            padding-bottom: 4px;
+        }
+
+        .vocabulary-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            font-size: 13.5px;
+            color: #004D40;
+            font-weight: 700;
+        }
+
+        @media(min-width: 600px) {
+            .vocabulary-list {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media(min-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-button {
+            background: #FFFFFF;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            padding: 16px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--dark);
+            box-shadow: 0 6px 0 var(--dark);
+            transition: all 0.1s ease;
+            text-align: left;
+            position: relative;
+            top: 0;
+        }
+
+        .option-button:hover:not(.disabled) {
+            transform: scale(1.025);
+            background: #FFF9E6;
+        }
+
+        .option-button:active:not(.disabled) {
+            top: 4px;
+            box-shadow: 0 2px 0 var(--dark);
+        }
+
+        .option-button.correct {
+            background-color: var(--correct) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #00A352 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.wrong {
+            background-color: var(--wrong) !important;
+            color: white !important;
+            box-shadow: 0 6px 0 #CC3240 !important;
+            border-color: var(--dark) !important;
+        }
+
+        .option-button.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .explanation-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #FFFDE7;
+            border: 3px solid var(--dark);
+            border-radius: 18px;
+            box-shadow: inset 0 4px 0 rgba(0,0,0,0.05);
+            display: none;
+            animation: expandSlow 0.3s ease-out forwards;
+        }
+
+        @keyframes expandSlow {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .exp-title {
+            font-weight: 900;
+            font-size: 15px;
+            color: #D35400;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exp-step {
+            margin-bottom: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .exp-step strong {
+            color: var(--purple);
+            font-weight: 700;
+        }
+
+        .shake-animation {
+            animation: shakeEffect 0.4s ease-in-out;
+        }
+
+        @keyframes shakeEffect {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .submit-bar {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .big-submit-btn {
+            background-color: #FF7675;
+            color: white;
+            border: 4px solid var(--dark);
+            border-radius: 50px;
+            padding: 18px 50px;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 0 var(--dark);
+            position: relative;
+            top: 0;
+            transition: all 0.1s;
+        }
+
+        .big-submit-btn:hover {
+            transform: scale(1.05);
+            background-color: #ff5e5d;
+        }
+
+        .big-submit-btn:active {
+            top: 6px;
+            box-shadow: 0 4px 0 var(--dark);
+        }
+
+        .custom-popup-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .custom-popup-box {
+            background: #FFFFFF;
+            border: 4px solid var(--dark);
+            border-radius: 28px;
+            padding: 35px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 0 rgba(0,0,0,0.2);
+            animation: popUpAnim 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .popup-score {
+            font-size: 50px;
+            font-weight: 900;
+            color: #8854C0;
+            margin: 15px 0;
+        }
+
+        .popup-comment {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .popup-close-btn {
+            background: var(--mint);
+            color: white;
+            border: 3px solid var(--dark);
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 900;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--dark);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-panel">
+        <h2>Giáo viên tạo: Ms Ngoc Hai FTU</h2>
+    </div>
+
+    <div class="main-container">
+        <h1 class="section-title">✨ FUTURE FORMS & GRAMMAR MASTER 🎯</h1>
+        <div id="quiz-area-container"></div>
+
+        <div class="submit-bar">
+            <button class="big-submit-btn" onclick="submitExam()">NỘP BÀI XEM ĐIỂM 🎉</button>
+        </div>
+    </div>
+
+    <div class="custom-popup-overlay" id="result-popup">
+        <div class="custom-popup-box">
+            <h2 style="margin-top:0; font-weight:900; color:var(--dark);">BÀI THI HOÀN THÀNH!</h2>
+            <div class="popup-score" id="popup-score-text">0/15</div>
+            <div class="popup-comment" id="popup-comment-text">Lời nhận xét động viên ở đây!</div>
+            <button class="popup-close-btn" onclick="closePopup()">XEM LẠI BÀI GIẢI 📝</button>
+        </div>
+    </div>
+
+    <script>
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                if (type === 'correct') {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                } else {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain); gain.connect(audioContext.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioContext.currentTime);
+                    osc.frequency.setValueAtTime(120, audioContext.currentTime + 0.15);
+                    osc.frequency.setValueAtTime(90, audioContext.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                    osc.start(); osc.stop(audioContext.currentTime + 0.4);
+                }
+            } catch (e) { console.log("Audio failure"); }
+        }
+
+        const questionsData = [
+            {
+                id: 1,
+                vocab: [
+                    "Celebration (n) /ˌsel.əˈbreɪ.ʃən/: Sự ăn mừng, lễ kỷ niệm",
+                    "Exactly (adv) /ɪɡˈzækt.li/: Một cách chính xác",
+                    "Expect (v) /ɪkˈspekt/: Mong đợi, chờ đón",
+                    "By this time next month: Vào thời điểm này tháng sau",
+                    "Exactly 25 years: Tròn đúng 25 năm"
+                ],
+                q: "By this time next month, I _______ here for exactly 25 years, so I expect a big celebration.",
+                options: [
+                    { text: "will have been working", correct: true },
+                    { text: "am working", correct: false },
+                    { text: "will be working", correct: false },
+                    { text: "work", correct: false }
+                ],
+                explain: {
+                    trans: "Vào thời điểm này tháng sau, tôi sẽ đã làm việc ở đây được tròn đúng 25 năm, vì vậy tôi mong đợi một lễ kỷ niệm thật lớn.",
+                    opts: [
+                        "A. will have been working: Thì Tương lai hoàn thành tiếp diễn (nhấn mạnh quá trình liên tục).",
+                        "B. am working: Thì Hiện tại tiếp diễn.",
+                        "C. will be working: Thì Tương lai tiếp diễn.",
+                        "D. work: Thì Hiện tại đơn."
+                    ],
+                    why: "Có dấu hiệu thời gian tương lai song hành khoảng thời gian: 'By this time next month' phối hợp 'for exactly 25 years'. Do đó câu phải chia ở thì Tương lai hoàn thành tiếp diễn để đặc tả hành động kéo dài liên tục tích lũy đến một mốc ở tương lai.",
+                    wrong: "Các phương án B, C, D đều chia sai cấu trúc thời gian bắt buộc của ngữ cảnh phối thì này."
+                }
+            },
+            {
+                id: 2,
+                vocab: [
+                    "Promotion (n) /prəˈmoʊ.ʃən/: Sự thăng chức, lên chức",
+                    "Consecutive (adj) /kânˈsek.jə.tɪv/: Liên tiếp, liền nhau",
+                    "Until (conj) /ənˈtɪl/: Cho đến khi",
+                    "Give a promotion: Trao cơ hội thăng chức",
+                    "Consecutive years: Những năm liên tiếp"
+                ],
+                q: "I won't give you a promotion until you _______ here for three consecutive years.",
+                options: [
+                    { text: "will have been working", correct: false },
+                    { text: "’ve been working", correct: true },
+                    { text: "will work", correct: false },
+                    { text: "are working", correct: false }
+                ],
+                explain: {
+                    trans: "Tôi sẽ không thăng chức cho bạn cho đến khi bạn làm việc ở đây được ba năm liên tiếp.",
+                    opts: [
+                        "A. will have been working: Thì Tương lai hoàn thành tiếp diễn.",
+                        "B. ’ve been working: Thì Hiện tại hoàn thành tiếp diễn.",
+                        "C. will work: Thì Tương lai đơn.",
+                        "D. are working: Thì Hiện tại tiếp diễn."
+                    ],
+                    why: "Trong mệnh đề trạng ngữ chỉ thời gian bắt đầu bằng liên từ 'until' (cho đến khi), ngữ pháp quy định không dùng 'will' (loại A, C). Ta dùng thì Hiện tại hoàn thành hoặc Hiện tại hoàn thành tiếp diễn ('ve been working) để nhấn mạnh hành động hoàn tất làm điều kiện vế chính.",
+                    wrong: "A và C chứa 'will' sai quy tắc mệnh đề chỉ thời gian; D sai bản chất khoảng thời gian kéo dài liên tục 3 năm liên tiếp."
+                }
+            },
+            {
+                id: 3,
+                vocab: [
+                    "Hurry up (v) /ˈhɜːr.i ʌp/: Nhanh lên khẩn trương",
+                    "Interrupt (v) /ˌɪn.təˈrʌpt/: Ngắt lời, làm gián đoạn",
+                    "Pay rise (n) /ˈpeɪ raɪz/: Sự tăng lương",
+                    "On the point of: Ngay trước thềm làm gì đó, suýt chút nữa",
+                    "On the verge of: Sắp sửa, cận kề một sự việc"
+                ],
+                q: "Hurry up! I’m just on the point/verge of _______ for my pay rise, so don't interrupt me now.",
+                options: [
+                    { text: "ask", correct: false },
+                    { text: "to ask", correct: false },
+                    { text: "asking", correct: true },
+                    { text: "to be asking", correct: false }
+                ],
+                explain: {
+                    trans: "Nhanh lên nào! Tôi đang chuẩn bị mở lời xin tăng lương rồi đấy, nên lúc này đừng có ngắt lời tôi.",
+                    opts: [
+                        "A. ask: Động từ nguyên mẫu.",
+                        "B. to ask: Động từ to-V.",
+                        "C. asking: Động từ đuôi -ing (Danh động từ).",
+                        "D. to be asking: Dạng nguyên mẫu tiếp diễn."
+                    ],
+                    why: "Ta có công thức cố định: 'be on the point of + V-ing' hoặc 'be on the verge of + V-ing' đặc tả một sự việc sắp sửa xảy ra ngay trong tức khắc. Động từ đứng sau giới từ 'of' phải dùng dạng danh động từ 'asking'.",
+                    wrong: "A, B, D vi phạm cấu trúc hình thái từ đứng sau giới từ 'of' của cụm thành ngữ."
+                }
+            },
+            {
+                id: 4,
+                vocab: [
+                    "Corporate (adj) /ˈkɔːr.pɚ.ət/: Thuộc về doanh nghiệp, công ty",
+                    "Arrangement (n) /əˈreɪndʒ.mənt/: Sự sắp xếp, kế hoạch",
+                    "Sharp (adv) /ʃɑːrp/: Đúng giờ (ví dụ: 11 giờ đúng)",
+                    "Due to V: Theo kế hoạch lịch trình sẽ làm gì",
+                    "Eleven o'clock sharp: Đúng 11 giờ không lệch một phút"
+                ],
+                q: "According to the corporate arrangement, I’m due _______ my boss at eleven o'clock sharp.",
+                options: [
+                    { text: "meet", correct: false },
+                    { text: "meeting", correct: false },
+                    { text: "to meet", correct: true },
+                    { text: "to be meeting", correct: false }
+                ],
+                explain: {
+                    trans: "Theo như sự sắp xếp lịch trình của công ty, tôi có lịch gặp sếp của mình vào đúng mười một giờ.",
+                    opts: [
+                        "A. meet: Động từ nguyên mẫu.",
+                        "B. meeting: Danh động từ.",
+                        "C. to meet: Động từ nguyên mẫu có 'to'.",
+                        "D. to be meeting: Thể nguyên mẫu tiếp diễn."
+                    ],
+                    why: "Cấu trúc 'be due + to-V' biểu thị một hành động đã được lên kế hoạch, sắp xếp theo thời gian biểu cố định sẽ diễn ra ở tương lai gần.",
+                    wrong: "A và B sai cấu trúc ngữ pháp đi sau tính từ lịch trình 'due'. D không tự nhiên và dư thừa nét tiếp diễn."
+                }
+            },
+            {
+                id: 5,
+                vocab: [
+                    "Factory (n) /ˈfæk.tər.i/: Nhà máy, xưởng sản xuất",
+                    "Formal (adj) /ˈfɔːr.məl/: Trang trọng, chính thức",
+                    "Announcement (n) /əˈnaʊns.mənt/: Bản thông báo, lời tuyên bố",
+                    "Press announcement: Thông cáo báo chí",
+                    "Formal press announcement: Thông báo báo chí chính thức"
+                ],
+                q: "The factory _______ to open in July according to the formal press announcement made yesterday.",
+                options: [
+                    { text: "will", correct: false },
+                    { text: "is", correct: true },
+                    { text: "due", correct: false },
+                    { text: "about", correct: false }
+                ],
+                explain: {
+                    trans: "Nhà máy theo lịch trình dự kiến sẽ mở cửa vào tháng Bảy theo như thông báo báo chí chính thức ngày hôm qua.",
+                    opts: [
+                        "A. will: Sẽ (sau will phải là động từ nguyên thể không to).",
+                        "B. is: Động từ tobe số ít.",
+                        "C. due: Dự kiến lịch trình (thiếu tobe).",
+                        "D. about: Sắp sửa (chỉ tương lai siêu gần)."
+                    ],
+                    why: "Đề bài đã cho sẵn cấu trúc 'to open' (to-V). Để kết thành cụm cấu trúc kế hoạch tương lai 'be due to-V', ta điền trợ động từ 'is' vào vị trí trống (do chủ ngữ 'The factory' là số ít).",
+                    wrong: "A không đi với 'to-V'; C thiếu 'is' đứng trước; D diễn tả sự việc sắp sửa xảy ra ngay tức khắc, mâu thuẫn mốc thời gian tận tháng Bảy xa xôi."
+                }
+            },
+            {
+                id: 6,
+                vocab: [
+                    "Terrible (adj) /ˈter.ə.bəl/: Kinh khủng, tồi tệ",
+                    "Rush (n) /rʌʃ/: Sự vội vã, gấp rút",
+                    "Schedule (n) /ˈskedʒ.uːl/: Lịch trình tàu xe, thời gian biểu",
+                    "In a terrible rush: Đang vô cùng vội vã",
+                    "Yesterday afternoon: Chiều ngày hôm qua"
+                ],
+                q: "I was in a terrible rush yesterday afternoon because the train _______ at 4 pm.",
+                options: [
+                    { text: "leaves", correct: true },
+                    { text: "left", correct: false },
+                    { text: "would leave", correct: false },
+                    { text: "was leaving", correct: false }
+                ],
+                explain: {
+                    trans: "Tôi đã rơi vào tình trạng vô cùng vội vã vào chiều ngày hôm qua bởi vì chuyến tàu chạy vào lúc 4 giờ chiều.",
+                    opts: [
+                        "A. leaves: Thì Hiện tại đơn.",
+                        "B. left: Thì Quá khứ đơn.",
+                        "C. would leave: Dạng tương lai trong quá khứ.",
+                        "D. was leaving: Thì Quá khứ tiếp diễn."
+                    ],
+                    why: "Đối với lịch trình, thời gian biểu cố định sẵn có của các phương tiện giao thông công cộng (tàu hỏa, máy bay, xe buýt), ngữ pháp tiếng Anh quy định luôn dùng thì Hiện tại đơn kể cả khi đang nằm trong bối cảnh tường thuật quá khứ.",
+                    wrong: "Các phương án khác sai phạm quy tắc đặc thù dành cho thời gian biểu cố định hệ thống giao thông công cộng."
+                }
+            },
+            {
+                id: 7,
+                vocab: [
+                    "Worry (v) /ˈwɜːr.i/: Lo lắng, băn khoăn",
+                    "Logistics (n) /lɑːˈdʒɪs.tɪks/: Khâu hậu cần, tổ chức",
+                    "Campaign (n) /kæmˈpeɪn/: Chiến dịch quảng cáo",
+                    "Advertising logistics: Hậu cần quảng cáo",
+                    "Don't worry about: Đừng lo lắng về điều gì"
+                ],
+                q: "Don't worry about the advertising logistics; I _______ help you with the campaign tomorrow.",
+                options: [
+                    { text: "’ll", correct: true },
+                    { text: "am due to", correct: false },
+                    { text: "’m going to", correct: false },
+                    { text: "shall", correct: false }
+                ],
+                explain: {
+                    trans: "Đừng lo lắng về các khâu hậu cần quảng cáo; tôi sẽ giúp bạn thực hiện chiến dịch vào ngày mai.",
+                    opts: [
+                        "A. ’ll (will): Sẽ (đưa ra lời hứa hoặc quyết định bộc phát ngay tại thời điểm nói).",
+                        "B. am due to: Theo lịch trình doanh nghiệp sẵn có.",
+                        "C. ’m going to: Sẽ (dự định đã lên kế hoạch từ trước).",
+                        "D. shall: Sẽ (trang trọng ngôi I/We đề xuất)."
+                    ],
+                    why: "Ngữ cảnh bắt đầu bằng cụm hội thoại trực tiếp 'Don't worry', thể hiện phản hồi đưa ra lời hứa bộc phát giúp đỡ ngay lúc nói, do đó dùng tương lai đơn 'will' (viết tắt là ’ll) là chính xác nhất.",
+                    wrong: "B và C sai vì đây không phải hành động lên lịch trình sẵn có của hệ thống tổ chức hay kế hoạch cá nhân chuẩn bị từ lâu."
+                }
+            },
+            {
+                id: 8,
+                vocab: [
+                    "Degree (n) /dɪˈɡriː/: Bằng cấp, bằng đại học",
+                    "Well-paid (adj) /ˌwel ˈpeɪd/: Được trả lương cao",
+                    "University (n) /ˌjuː.nəˈvɝː.sə.ti/: Trường đại học",
+                    "Get a university degree: Lấy bằng tốt nghiệp đại học",
+                    "Well-paid job: Công việc có mức thu nhập cao"
+                ],
+                q: "I’m going to get my university degree first, and then I _______ a well-paid job.",
+                options: [
+                    { text: "get", correct: false },
+                    { text: "am getting", correct: false },
+                    { text: "will have got", correct: false },
+                    { text: "’ll get", correct: true }
+                ],
+                explain: {
+                    trans: "Tôi dự định sẽ lấy tấm bằng đại học trước, và sau đó tôi sẽ tìm kiếm kiếm một công việc được trả lương cao.",
+                    opts: [
+                        "A. get: Thì Hiện tại đơn.",
+                        "B. am getting: Thì Hiện tại tiếp diễn.",
+                        "C. will have got: Thì Tương lai hoàn thành.",
+                        "D. ’ll get: Thì Tương lai đơn."
+                    ],
+                    why: "Diễn tả một chuỗi hành động nối tiếp theo thứ tự thời gian ở tương lai: 'lấy bằng xong rồi (and then) mới đi tìm việc', áp dụng thì Tương lai đơn 'will get' (’ll get).",
+                    wrong: "A và B chia sai thì ngữ cảnh; C sai phối hợp hành động vì tương lai hoàn thành chỉ dùng khi hoàn tất trước một mốc thời gian cụ thể khác."
+                }
+            },
+            {
+                id: 9,
+                vocab: [
+                    "Significant (adj) /sɪɡˈnɪf.ə.kənt/: Đáng kể, to lớn",
+                    "Pay rise (n) /ˈpeɪ raɪz/: Sự tăng tiền lương",
+                    "Harder (adv) /ˈhɑːr.dɚ/: Chăm chỉ hơn, nỗ lực hơn",
+                    "Significant pay rise: Khoản tăng lương cực kỳ đáng kể",
+                    "When you start: Khi bạn bắt đầu hành động"
+                ],
+                q: "I’ll give you a significant pay rise when you _______ working harder!",
+                options: [
+                    { text: "start", correct: true },
+                    { text: "will start", correct: false },
+                    { text: "are starting", correct: false },
+                    { text: "started", correct: false }
+                ],
+                explain: {
+                    trans: "Tôi sẽ cho bạn một khoản tăng lương xứng đáng khi bạn bắt đầu làm việc chăm chỉ hơn!",
+                    opts: [
+                        "A. start: Thì Hiện tại đơn.",
+                        "B. will start: Thì Tương lai đơn.",
+                        "C. are starting: Thì Hiện tại tiếp diễn.",
+                        "D. started: Thì Quá khứ đơn."
+                    ],
+                    why: "Trong mệnh đề trạng ngữ chỉ thời gian bắt đầu bằng liên từ 'when' hướng tới tương lai, quy tắc bắt buộc không dùng 'will' mà phải mượn thì Hiện tại đơn ('start') để thay thế diễn đạt bói cảnh.",
+                    wrong: "B sai nghiêm trọng lỗi dùng 'will' sau 'when'. C và D chia sai thì bản chất dòng thời gian câu nói hứa hẹn tương lai."
+                }
+            },
+            {
+                id: 10,
+                vocab: [
+                    "Intention (n) /ɪnˈten.ʃən/: Ý định, dự định",
+                    "Distant (adj) /ˈdɪs.tənt/: Xa xôi, cách xa",
+                    "Successful (adj) /səkˈses.fəl/: Thành công, thành đạt",
+                    "Distant future: Tương lai xa xôi",
+                    "Successful company: Công ty làm ăn thành công phát đạt"
+                ],
+                q: "Which of these intentions is natural for the distant future? \"I'm going to work for a really successful company _______.\"",
+                options: [
+                    { text: "one day", correct: true },
+                    { text: "tomorrow", correct: false },
+                    { text: "next Friday", correct: false },
+                    { text: "at eleven o'clock", correct: false }
+                ],
+                explain: {
+                    trans: "Ý định nào sau đây là tự nhiên nhất đối với một tương lai xa xôi? \"Tôi sẽ làm việc cho một công ty thực sự thành công vào một ngày nào đó.\"",
+                    opts: [
+                        "A. one day: Một ngày nào đó trong tương lai xa mơ hồ vô định.",
+                        "B. tomorrow: Ngày mai (tương lai rất gần mốc sát nút).",
+                        "C. next Friday: Thứ Sáu tuần sau (kế hoạch cụ thể ngắn hạn).",
+                        "D. at eleven o'clock: Vào lúc 11 giờ đúng."
+                    ],
+                    why: "Yêu cầu tìm trạng từ tương thích với cụm 'distant future' (tương lai xa xôi mông lung chưa rõ ngày tháng), trạng ngữ 'one day' (một ngày nào đó) đáp ứng hoàn hảo tiêu chí này.",
+                    wrong: "Các phương án B, C, D đều chỉ mốc thời gian quá ngắn hạn và cận kề, mâu thuẫn định nghĩa tính từ xa xôi 'distant'."
+                }
+            },
+            {
+                id: 11,
+                vocab: [
+                    "Urgent (adj) /ˈɝː.dʒənt/: Khẩn cấp, cấp bách",
+                    "Matter (n) /ˈmæt.ər/: Vấn đề, sự việc",
+                    "Colleague (n) /ˈkɑː.liːɡ/: Đồng nghiệp cùng cơ quan",
+                    "Urgent matter: Vấn đề khẩn cấp cần giải quyết ngay",
+                    "Formal suggestion: Lời gợi ý, đề xuất mang tính trang trọng"
+                ],
+                q: "_______ we discuss this urgent matter in the morning? (Making a formal suggestion to a colleague)",
+                options: [
+                    { text: "Will", correct: false },
+                    { text: "Would", correct: false },
+                    { text: "Shall", correct: true },
+                    { text: "Can", correct: false }
+                ],
+                explain: {
+                    trans: "Chúng ta sẽ thảo luận về vấn đề khẩn cấp này vào buổi sáng chứ? (Đưa ra một lời gợi ý trang trọng lịch sự với đồng nghiệp)",
+                    opts: [
+                        "A. Will: Hỏi ý chí thông thường.",
+                        "B. Would: Dùng trong câu điều kiện giả định giả thuyết.",
+                        "C. Shall: Trợ từ đặc thù dùng cho ngôi We/I đưa ra đề xuất nghi thức lịch sự.",
+                        "D. Can: Hỏi khả năng thân mật."
+                    ],
+                    why: "Để đưa ra một lời đề nghị, rủ rê hoặc gợi ý hành động chung mang tính chất nghi thức trang trọng lịch thiệp (formal suggestion) đi với chủ ngữ ngôi 'We', cấu trúc bắt buộc mượn khuyết thiếu động từ 'Shall' đứng đầu câu.",
+                    wrong: "Will, Would, Can không mang sắc thái biểu thị nghi thức trang trọng của một lời đề xuất bài bản công sở."
+                }
+            },
+            {
+                id: 12,
+                vocab: [
+                    "Polite (adj) /pəˈlaɪt/: Lịch sự, lễ phép",
+                    "Presentation (n) /ˌprez.ənˈteɪ.ʃən/: Bài thuyết trình báo cáo",
+                    "Figures (n) /ˈfɪɡ.jɚz/: Các số liệu, con số thống kê",
+                    "Sales figures: Số liệu doanh số bán hàng",
+                    "Give a presentation: Trình bày bài thuyết trình báo cáo"
+                ],
+                q: "To make a request more polite than \"will\", we can say: \"_______ you give a presentation on the sales figures, please?\"",
+                options: [
+                    { text: "Won't", correct: false },
+                    { text: "Would", correct: true },
+                    { text: "Shall", correct: false },
+                    { text: "Do", correct: false }
+                ],
+                explain: {
+                    trans: "Để đưa ra một lời yêu cầu lịch sự hơn từ \"will\", chúng ta có thể nói: \"Anh/Chị vui lòng thực hiện bài thuyết trình về số liệu doanh thu bán hàng được không?\"",
+                    opts: [
+                        "A. Won't: Sẽ không (mang nghĩa gặng hỏi tiêu cực).",
+                        "B. Would: Khuyết thiếu động từ tạo câu yêu cầu giảm nhẹ lịch thiệp (Would you...?).",
+                        "C. Shall: Chỉ đi với chủ ngữ ngôi I hoặc We trong đề xuất.",
+                        "D. Do: Trợ động từ thông thường."
+                    ],
+                    why: "Để chuyển đổi một câu yêu cầu từ mức thông thường lên sắc thái nhã nhặn, lịch sự tinh tế hơn trong môi trường công sở giao tiếp, ta thay thế bằng cấu trúc khuôn mẫu 'Would you + V-inf, please?'.",
+                    wrong: "A và D thiếu tính nhã nhặn giảm nhẹ; C sai ngữ pháp vì 'Shall' không đi đôi hỏi hành động trực tiếp với chủ ngữ ngôi thứ hai 'you'."
+                }
+            },
+            {
+                id: 13,
+                vocab: [
+                    "Polite (adj) /pəˈlaɪt/: Lịch sự, có văn hóa",
+                    "Refusal (n) /rɪˈfjuː.zəl/: Sự từ chối, lời khước từ",
+                    "Presentation (n) /ˌprez.ənˈteɪ.ʃən/: Bài thuyết trình",
+                    "Polite refusal: Lời từ chối khéo léo lịch sự",
+                    "Sales figures: Các con số báo cáo doanh thu tiêu thụ"
+                ],
+                q: "Complete the polite refusal: \"No, I _______ give a presentation on the sales figures today.\"",
+                options: [
+                    { text: "wouldn't", correct: false },
+                    { text: "couldn't", correct: false },
+                    { text: "won't", correct: true },
+                    { text: "shan't", correct: false }
+                ],
+                explain: {
+                    trans: "Hoàn thành lời từ chối lịch sự: \"Không, tôi không thể/sẽ không thực hiện bài thuyết trình về số liệu doanh số bán hàng ngày hôm nay được.\"",
+                    opts: [
+                        "A. wouldn't: Dùng trong điều kiện giả định loại 2 không thực tế.",
+                        "B. couldn't: Quá khứ chỉ khả năng đã không thể.",
+                        "C. won't: Viết tắt của will not (diễn tả lời từ chối dứt khoát thực tế ở hiện tại tương lai).",
+                        "D. shan't: Shall not (hiếm khi dùng chỉ sự từ chối cá nhân trực diện hiện đại)."
+                    ],
+                    why: "Trợ từ phủ định 'won't' (will not) ngoài nghĩa thời gian tương lai, trong giao tiếp hội thoại nó đặc tả một lời khước từ từ chối hành động rõ rệt (refusal). Đứng trong ngữ cảnh chuyên nghiệp có chữ 'No' đầu câu tạo thành lời từ chối dứt khoát lịch sự.",
+                    wrong: "A thuộc mảng câu điều kiện ước muốn giả định; B sai vì thời gian là 'today' (hôm nay) không thể mượn quá khứ 'couldn't'."
+                }
+            },
+            {
+                id: 14,
+                vocab: [
+                    "Evidence (n) /ˈev.ə.dəns/: Bằng chứng, căn cứ thực tế",
+                    "Unforeseen (adj) /ˌʌn.fɔːrˈsiːn/: Bất ngờ, ngoài dự kiến",
+                    "Delay (n) /dɪˈleɪ/: Sự trì hoãn, chậm trễ tiến độ",
+                    "Current evidence: Bằng chứng căn cứ hiện tại rõ ràng",
+                    "Construction delays: Sự chậm trễ do khâu thi công xây dựng gây ra"
+                ],
+                q: "Based on current evidence, the factory _______ open in July, barring any unforeseen construction delays.",
+                options: [
+                    { text: "is about", correct: false },
+                    { text: "will", correct: true },
+                    { text: "would", correct: false },
+                    { text: "is to", correct: false }
+                ],
+                explain: {
+                    trans: "Dựa trên các chứng cứ căn cứ hiện tại, nhà máy sẽ mở cửa vào tháng Bảy, ngoại trừ trường hợp có bất kỳ sự chậm trễ xây dựng ngoài dự kiến nào.",
+                    opts: [
+                        "A. is about: Sắp sửa (thiếu chữ 'to' liên kết).",
+                        "B. will: Sẽ (diễn đạt một dự báo có căn cứ dữ liệu hiện tại chắc chắn).",
+                        "C. would: Giả thuyết ước muốn quá khứ.",
+                        "D. is to: Diễn tả bổn phận nghĩa vụ bắt buộc hành chính."
+                    ],
+                    why: "Đưa ra nhận định dự đoán tương lai dựa vào các căn cứ nền tảng số liệu hiển hiện rõ ràng ở hiện tại ('Based on current evidence'), trợ động từ chỉ dự báo chắc chắn logic nhất là 'will'.",
+                    wrong: "A loại ngay vì thiếu từ 'to' sau cấu trúc ('is about to V'); C sai vì đây là bối cảnh thực tiễn không dùng từ giả định 'would'."
+                }
+            },
+            {
+                id: 15,
+                vocab: [
+                    "Courage (n) /ˈkɝː.ɪdʒ/: Sự dũng cảm, lòng can đảm",
+                    "Director (n) /daɪˈrek.tɚ/: Giám đốc, người quản lý điều hành",
+                    "Find the courage: Tìm thấy đủ sự tự tin dũng khí làm gì",
+                    "Ask for a pay rise: Đưa ra lời đề nghị tăng lương",
+                    "Talk to the director: Trực tiếp nói chuyện trao đổi với giám đốc"
+                ],
+                q: "I _______ ask for a pay rise tomorrow if I find the courage to talk to the director.",
+                options: [
+                    { text: "due to", correct: false },
+                    { text: "to do", correct: false },
+                    { text: "might", correct: true },
+                    { text: "am on the verge of", correct: false }
+                ],
+                explain: {
+                    trans: "Tôi có thể sẽ xin tăng lương vào ngày mai nếu tôi tìm thấy đủ dũng khí bản lĩnh để nói chuyện trực tiếp với vị giám đốc.",
+                    opts: [
+                        "A. due to: Theo lịch trình (thiếu động từ tobe đi trước).",
+                        "B. to do: Sai cấu trúc ngữ pháp.",
+                        "C. might: Có khả năng, có lẽ (diễn tả một sự việc có thể xảy ra nhưng không chắc chắn hoàn toàn).",
+                        "D. am on the verge of: Cận kề thềm làm gì (sau 'of' bắt buộc động từ hỏi phải thêm -ing thành asking)."
+                    ],
+                    why: "Mệnh đề chứa điều kiện tâm lý 'if I find the courage' (nếu tìm thấy dũng khí) chứng tỏ hành động này chưa có kế hoạch từ trước và không chắc chắn xảy ra 100%. Động từ khuyết thiếu đặc tả khả năng mơ hồ không chắc chắn đi kèm động từ nguyên thể 'ask' là 'might'.",
+                    wrong: "A thiếu tobe; D sai hoàn toàn hình thái ngữ pháp từ loại vì sau giới từ 'of' bắt buộc động từ đi liền sau phải chia dạng V-ing ('asking') chứ không thể dùng nguyên mẫu 'ask' của đề bài."
+                }
+            }
+        ];
+
+        function shuffleOptions(array) {
+            let current = [...array];
+            for (let i = current.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [current[i], current[j]] = [current[j], current[i]];
+            }
+            return current;
+        }
+
+        let answeredCount = 0;
+        let totalScore = 0;
+        let isSelectedState = new Array(questionsData.length).fill(false);
+
+        function buildQuiz() {
+            const area = document.getElementById('quiz-area-container');
+            area.innerHTML = "";
+
+            questionsData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.id = `q-card-${index}`;
+
+                let shuffledPool = shuffleOptions(item.options);
+
+                let optionsMarkup = shuffledPool.map(opt => `
+                    <button class="option-button" onclick="verifyChoice(${index}, ${opt.correct}, this)">
+                        ${opt.text}
+                    </button>
+                `).join('');
+
+                let vocabMarkup = item.vocab.map(v => `<div>🔹 ${v}</div>`).join('');
+
+                card.innerHTML = `
+                    <div class="question-number">Câu hỏi số ${item.id}</div>
+                    
+                    <div class="vocabulary-box">
+                        <div class="vocabulary-title">📚 Kho từ vựng cứu cánh (Mục tiêu 5 điểm):</div>
+                        <div class="vocabulary-list">${vocabMarkup}</div>
+                    </div>
+
+                    <div class="question-text">${item.q}</div>
+                    <div class="options-container">${optionsMarkup}</div>
+                    
+                    <div class="explanation-container" id="exp-${index}">
+                        <div class="exp-title">💡 PHÂN TÍCH SIÊU CHI TIẾT TỪ MS NGOC HAI FTU:</div>
+                        <div class="exp-step"><strong>Bước 1 (Dịch câu hỏi):</strong> "${item.explain.trans}"</div>
+                        <div class="exp-step"><strong>Bước 2 (Giải nghĩa các lựa chọn):</strong><br>${item.explain.opts.join('<br>')}</div>
+                        <div class="exp-step"><strong>Bước 3 (Vì sao chọn đáp án này?):</strong> ${item.explain.why}</div>
+                        <div class="exp-step"><strong>Bước 4 (Vì sao các câu còn lại SAI?):</strong> ${item.explain.wrong}</div>
+                    </div>
+                `;
+                area.appendChild(card);
+            });
+        }
+
+        window.verifyChoice = function(qIdx, isCorrect, btnElement) {
+            if (isSelectedState[qIdx]) return;
+            isSelectedState[qIdx] = true;
+            answeredCount++;
+
+            const card = document.getElementById(`q-card-${qIdx}`);
+            const explanationPanel = document.getElementById(`exp-${qIdx}`);
+            const siblingButtons = card.querySelectorAll('.option-button');
+
+            siblingButtons.forEach(btn => btn.classList.add('disabled'));
+            explanationPanel.style.display = "block";
+
+            if (isCorrect) {
+                btnElement.classList.add('correct');
+                totalScore++;
+                playSound('correct');
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#8854C0', '#FDCB6E', '#00C9A7', '#FF7675']
+                });
+            } else {
+                btnElement.classList.add('wrong');
+                card.classList.add('shake-animation');
+                playSound('wrong');
+
+                siblingButtons.forEach(btn => {
+                    const originalOptionObject = questionsData[qIdx].options.find(o => o.text === btn.innerText.trim());
+                    if (originalOptionObject && originalOptionObject.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                setTimeout(() => {
+                    card.classList.remove('shake-animation');
+                }, 400);
+            }
+        }
+
+        window.submitExam = function() {
+            if (answeredCount < questionsData.length) {
+                if (!confirm("Các em ơi, học sinh chưa hoàn thành hết tất cả 15 câu hỏi đâu nè. Có chắc chắn muốn nộp bài ngay không?")) return;
+            }
+
+            const modalOverlay = document.getElementById('result-popup');
+            const scoreText = document.getElementById('popup-score-text');
+            const commentText = document.getElementById('popup-comment-text');
+
+            scoreText.innerText = `${totalScore}/${questionsData.length}`;
+            modalOverlay.style.display = "flex";
+
+            const percent = (totalScore / questionsData.length) * 100;
+            if (percent === 100) {
+                commentText.innerText = "Tuyệt đối xuất sắc! Em quả thực là thiên tài ngữ pháp của lớp Ms Ngọc Hải FTU! 👑🥇✨";
+            } else if (percent >= 80) {
+                commentText = "Làm bài rất giỏi! Thao tác phân biệt các cấu trúc tương lai của em cực kỳ vững chắc rồi đấy! 🌟🎉";
+            } else if (percent >= 50) {
+                commentText = "Khá tốt nè! Em hãy đọc thật kỹ lại phần nội dung giải thích 4 bước cô viết để khắc phục các lỗi sai nhé! 💪📚";
+            } else {
+                commentText = "Đừng nản lòng em nhé! Các cấu trúc chỉ tương lai rất dễ gây nhầm lẫn. Hãy xem kỹ lời giải chi tiết và làm lại nha! Cô luôn tin em! 💖⭐";
+            }
+        }
+
+        window.closePopup = function() {
+            document.getElementById('result-popup').style.display = "none";
+        }
+
+        // KÍCH HOẠT CHÍNH XÁC HÀM KHỞI TẠO BÀI THI
+        buildQuiz();
+    </script>
+</body>
+</html>
